@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PhotoSheet Studio Suite — Passport Photo Studio (Web)</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <div>
+    <h1>PhotoSheet Studio Suite</h1>
+    <div class="sub">Passport Photo Studio — Web &nbsp;|&nbsp; 1.2 x 1.4 inch, 300 DPI, A4 sheet</div>
+  </div>
+  <div class="spacer"></div>
+  <span class="badge warn" id="key-badge">API key: checking…</span>
+  <span class="badge" id="credit-badge">Credits: —</span>
+</header>
+
+<main>
+  <div id="key-banner">
+    <b>Background removal is OFF.</b> The server has no ClipDrop API key set.
+    The owner must set <code>CLIPDROP_API_KEY</code> in the Render dashboard
+    (Environment) and redeploy. Upload, crop and sheet layout still work —
+    only background removal needs the key.
+  </div>
+
+  <!-- Step 1: upload -->
+  <section class="card">
+    <h2>Step 1 — Upload photos</h2>
+    <p class="hint">Select one or many photos. Each photo costs 1 ClipDrop credit
+      when its background is removed. After upload, the crop editor opens
+      automatically for the first photo — crop it, click Apply, and the next
+      photo appears by itself.</p>
+    <div class="row">
+      <input type="file" id="file-input" accept="image/*" multiple style="display:none">
+      <button class="primary" id="upload-btn">Upload Photos</button>
+      <button id="clear-all-btn">Clear All Photos</button>
+      <span id="queue-count"></span>
+    </div>
+    <div id="queue"></div>
+  </section>
+
+  <!-- Step 2: finish settings -->
+  <section class="card">
+    <h2>Step 2 — Finish settings (applies to all photos on the sheet)</h2>
+    <div class="grid">
+      <div>
+        <label class="field">Background colour (blue is the default)</label>
+        <div class="palette" id="bg-palette"></div>
+        <div style="margin-top:6px">
+          Custom: <input type="color" id="bg-custom" value="#2196F3">
+          <button id="bg-transparent-btn" style="margin-left:8px">Transparent</button>
+        </div>
+        <label class="field">Photo size</label>
+        <div class="radio-row">
+          <label><input type="radio" name="size" value="1.2x1.4" checked> 1.2 x 1.4 inch (default)</label>
+          <label><input type="radio" name="size" value="1.9x1.4"> 1.9 x 1.4 inch</label>
+        </div>
+        <label class="field">Border</label>
+        <div class="radio-row">
+          <label><input type="checkbox" id="border-on" checked> Automatic border</label>
+          <span>Width:</span>
+          <label><input type="radio" name="border-width" value="1"> 1px</label>
+          <label><input type="radio" name="border-width" value="2"> 2px</label>
+          <label><input type="radio" name="border-width" value="3" checked> 3px</label>
+          <label><input type="radio" name="border-width" value="4"> 4px</label>
+          <label><input type="radio" name="border-width" value="5"> 5px</label>
+          <span>Colour: <input type="color" id="border-colour" value="#000000"></span>
+        </div>
+        <label class="field">Copies per photo</label>
+        <input type="number" id="copies" min="1" max="42" value="6"> copies of each photo
+      </div>
+      <div>
+        <label class="field">Brightness <span id="brightness-val">1.00</span></label>
+        <input type="range" id="brightness" min="0" max="2" step="0.05" value="1">
+        <label class="field">Contrast <span id="contrast-val">1.00</span></label>
+        <input type="range" id="contrast" min="0" max="2" step="0.05" value="1">
+        <label class="field">Saturation <span id="saturation-val">1.00</span></label>
+        <input type="range" id="saturation" min="0" max="2" step="0.05" value="1">
+        <label class="field">Sharpness <span id="sharpness-val">1.00</span></label>
+        <input type="range" id="sharpness" min="0" max="2" step="0.05" value="1">
+        <label class="field">Softening <span id="softening-val">0.00</span></label>
+        <input type="range" id="softening" min="0" max="2" step="0.05" value="0">
+        <p class="hint">Sliders adjust the photo live in the preview below.
+          The exact values are applied on the sheet.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Step 3: sheet -->
+  <section class="card">
+    <h2>Step 3 — A4 sheet</h2>
+    <p class="hint">Photos are laid out line by line on a real A4 page
+      (2480 x 3508 px @ 300 DPI), 6 copies per row, minimum 6 per row.
+      New uploads never clear the sheet.</p>
+    <div class="sheet-wrap">
+      <div class="a4" id="sheet-frame"><span>Add photos to the sheet to see the A4 preview here.</span></div>
+      <div class="sheet-side">
+        <div class="row">
+          <button class="primary" id="add-sheet-btn">Add to Sheet</button>
+          <button id="remove-last-btn">Remove Last Photo</button>
+          <button class="danger" id="clear-sheet-btn">Clear Sheet</button>
+        </div>
+        <p id="sheet-count" style="margin:12px 0">0 photos on the A4 sheet.</p>
+        <div class="row">
+          <button id="download-png-btn" disabled>Download PNG</button>
+          <button id="download-pdf-btn" disabled>Download PDF</button>
+          <button id="print-btn" disabled>Print Out</button>
+        </div>
+        <p class="hint">Download PDF / Print at “Actual Size / 100%” for
+          true passport size.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="statusbar">Ready.</div>
+<div id="print-area" style="display:none"></div>
+
+<!-- Crop editor modal -->
+<div id="crop-modal">
+  <div class="top">
+    <span id="crop-title">Crop photo</span>
+    <span>Drag to draw the crop box (locked 6:7 — 1.2 x 1.4 inch @ 300 DPI).
+      Drag inside to move, corners to resize. Arrows move, Shift = 10px,
+      + / − scale, Ctrl+Enter applies, Esc cancels.</span>
+    <span class="spacer"></span>
+    <span id="crop-size-label"></span>
+  </div>
+  <canvas id="crop-canvas"></canvas>
+  <div class="bottom">
+    <button id="crop-zoom-out">− Smaller</button>
+    <button id="crop-zoom-in">+ Bigger</button>
+    <button id="crop-reset">Reset Selection</button>
+    <button id="crop-cancel">Cancel</button>
+    <button id="crop-apply">Apply Crop &amp; Remove Background</button>
+  </div>
+</div>
+
+<script src="/static/app.js"></script>
+</body>
+</html>

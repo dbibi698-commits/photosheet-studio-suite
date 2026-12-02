@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: photosheet-studio
+    runtime: python
+    plan: free
+    buildCommand: pip install -r web/requirements.txt
+    startCommand: gunicorn web.app:app --bind 0.0.0.0:$PORT
+    envVars:
+      - key: CLIPDROP_API_KEY
+        sync: false

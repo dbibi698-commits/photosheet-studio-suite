@@ -1,0 +1,10 @@
+# PhotoSheet Studio Suite v1.1 - Python packages
+# Install:  pip install -r requirements.txt
+requests
+Pillow
+python-dotenv
+# Optional - sudhu Face auto-detect-er jonno.
+# Na thakle app cholbe, face drag kore select korte hobe.
+# EXE-te opencv-python 4.8.1 + numpy 1.26.4 bundle kora ache.
+opencv-python==4.8.1.78
+numpy==1.26.4
